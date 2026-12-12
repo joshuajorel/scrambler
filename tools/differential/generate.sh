@@ -42,7 +42,21 @@ gen_bouncycastle() {
 	fi
 	mkdir -p "$CACHE"
 	if [ ! -f "$CACHE/$BC_JAR" ] || [ "$(sha256 "$CACHE/$BC_JAR")" != "$BC_SHA256" ]; then
-		curl -sSfL -o "$CACHE/$BC_JAR.tmp" "$BC_URL"
+		# Maven Central sometimes answers 429. Retry before failing the job.
+		attempt=1
+		while true; do
+			if curl -sSfL -o "$CACHE/$BC_JAR.tmp" "$BC_URL"; then
+				break
+			fi
+			rm -f "$CACHE/$BC_JAR.tmp"
+			if [ "$attempt" -ge 6 ]; then
+				echo "download $BC_JAR failed" >&2
+				exit 1
+			fi
+			echo "download $BC_JAR failed (attempt $attempt); retrying" >&2
+			sleep $((attempt * 5))
+			attempt=$((attempt + 1))
+		done
 		got=$(sha256 "$CACHE/$BC_JAR.tmp")
 		[ "$got" = "$BC_SHA256" ] || { echo "$BC_JAR: sha256 $got, want $BC_SHA256" >&2; exit 1; }
 		mv "$CACHE/$BC_JAR.tmp" "$CACHE/$BC_JAR"
