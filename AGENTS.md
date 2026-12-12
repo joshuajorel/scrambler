@@ -57,7 +57,7 @@ tools/differential/generate.sh bouncycastle
 tools/differential/generate.sh fpe-rs
 ```
 
-`generate.sh` downloads `bcprov-jdk18on-1.86.jar` from Maven Central into `${XDG_CACHE_HOME:-~/.cache}/scrambler-differential` and checks SHA-256 `2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f` before compiling `tools/differential/bouncycastle/GenerateVectors.java`. The Rust generator is `tools/differential/fpe-rs` (`cargo run --locked --release`). Ciphertexts are deterministic. Re-running records the local JDK and rustc in `pinned.java` and `pinned.rustc`. The `vectors` job already does this rebuild (Temurin 21 for Java), so CI has no separate differential job.
+`generate.sh` downloads `bcprov-jdk18on-1.86.jar` from Maven Central into `${XDG_CACHE_HOME:-~/.cache}/scrambler-differential`, retries that download up to six times, and checks SHA-256 `2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f` before compiling `tools/differential/bouncycastle/GenerateVectors.java`. The Rust generator is `tools/differential/fpe-rs` (`cargo run --locked --release`). Ciphertexts are deterministic. Re-running records the local JDK and rustc in `pinned.java` and `pinned.rustc`. The `vectors` job already does this rebuild (Temurin 21 for Java), so CI has no separate differential job.
 
 ## NIST test vectors
 
